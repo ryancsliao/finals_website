@@ -186,7 +186,7 @@ function renderGrid(){
   const q=$("#q").value.trim().toLowerCase();
   const list=stories.filter(s=>(cat==="All"||s.category===cat)&&(!q||(s.title+" "+s.body).toLowerCase().includes(q)));
   $("#grid").innerHTML=list.length?list.map(s=>`<button class="card" data-id="${esc(s.id)}">
-<span class="tag">${esc(s.category)}</span><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p>
+<h3>${esc(s.title)}</h3><p>${esc(s.body)}</p>
 <span class="meta"><span>${esc(ago(s.createdAt))}</span>${s.sample?"<span>Sample story</span>":""}</span></button>`).join("")
   :`<div class="empty">${stories.length?"No stories match that yet.":"No stories yet. Yours could be the first."}</div>`;
 }
@@ -214,7 +214,7 @@ function renderStory(){
   const mine=myPick(s.id),done=mine!=null;
   const counts=s.options.map((_,i)=>picks.filter(p=>p.choice===i).length);
   const total=counts.reduce((a,b)=>a+b,0);
-  box.innerHTML=`<span class="tag">${esc(s.category)}</span>${s.sample?' <span class="note">· Sample story</span>':""}
+  box.innerHTML=`${s.sample?'<span class="note">Sample story</span>':""}
 <h2>${esc(s.title)}</h2>
 <div class="letter">${esc(s.body)}</div>
 <div class="decide"><h3>${esc(s.question||"What would you do?")}</h3>
