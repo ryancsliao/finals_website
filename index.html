@@ -9,10 +9,10 @@
 <style>
 /*
 VOICE: tender, quiet, honest; a late-night conversation, not a product.
-IDEA: unsent letters. Each story is a sealed envelope; choosing your answer breaks the seal.
-PICTURE: a loose stack of envelopes with one letter sliding out, drawn in SVG in the hero.
+IDEA: a quiet reading room; plain cards, nothing decorative.
+PICTURE: the stories themselves.
 COLOUR and TYPE: dusty rose field, deep plum ink, one teal accent for choices; Newsreader titles, Karla body.
-LAYOUT: rose hero band, then a calm column of letters; story view is one reading column, stacked on phones.
+LAYOUT: rose hero band, then a simple grid of story cards; story view is one reading column, stacked on phones.
 */
 :root{color-scheme:light dark;
 --bg:light-dark(#fffaf8,#191217);--ink:light-dark(#2b1d29,#f4e8ec);--soft:light-dark(#6f5a69,#bba6b3);
@@ -33,11 +33,10 @@ nav .links{display:flex;gap:6px;flex-wrap:wrap}
 .btn.solid{background:var(--ink);color:var(--bg)}
 .btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.opt:focus-visible,.chip:focus-visible,.card:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .hero{background:var(--rose);padding-top:8px}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero .wrap>div{max-width:700px}
 .hero h1{font-size:clamp(38px,6vw,58px);margin-bottom:16px}
 .hero p{font-size:18px;max-width:34em;margin:0 0 22px}
 .hero .cta{display:flex;gap:10px;flex-wrap:wrap}
-.art{width:100%;max-width:460px;justify-self:center}
 .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:4px}
 .how div{border-top:1.5px solid var(--ink);padding-top:10px}
 .how b{font-family:Newsreader,serif;font-size:20px;display:block}
@@ -47,15 +46,12 @@ nav .links{display:flex;gap:6px;flex-wrap:wrap}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .search{flex:1 1 200px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:0 16px;font:16px Karla,sans-serif}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
-.card{position:relative;display:flex;flex-direction:column;gap:8px;text-align:left;padding:22px 20px 18px;border-radius:6px;background:var(--paper);border:1px solid var(--line);box-shadow:0 1px 0 var(--line),0 10px 24px -18px #5a2a3a66;color:var(--ink);font:inherit;cursor:pointer;transition:transform .2s}
-.card:hover{transform:translateY(-3px)}
-.card::before{content:"";position:absolute;inset:0 0 auto 0;height:44px;background:linear-gradient(160deg,transparent 49.5%,var(--line) 50%,transparent 51%),linear-gradient(200deg,transparent 49.5%,var(--line) 50%,transparent 51%);pointer-events:none;opacity:.8}
-.card h3{font-size:22px;margin-top:12px}
+.card{display:flex;flex-direction:column;gap:8px;text-align:left;padding:22px 20px 18px;border-radius:6px;background:var(--paper);border:1px solid var(--line);color:var(--ink);font:inherit;cursor:pointer;transition:transform .2s}
+.card:hover{border-color:var(--soft)}
+.card h3{font-size:22px}
 .card p{margin:0;color:var(--soft);font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--soft)}
 .tag{font-size:13px;font-weight:700;color:var(--seal)}
-.seal{position:absolute;top:12px;right:14px;width:26px;height:26px;border-radius:50%;background:var(--seal);box-shadow:inset 0 -3px 0 #0002}
-.seal.open{background:transparent;border:2px dashed var(--seal);box-shadow:none}
 .empty{padding:40px 20px;text-align:center;color:var(--soft);border:1.5px dashed var(--line);border-radius:8px}
 .note{font-size:14px;color:var(--soft)}
 .back{background:none;border:0;color:var(--soft);font:600 15px Karla,sans-serif;cursor:pointer;min-height:44px;padding:0}
@@ -99,10 +95,8 @@ legend{font-weight:700;font-size:15px;padding:0 6px}
 footer{background:var(--rose);font-size:14px;color:var(--soft)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 [hidden]{display:none!important}
-@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.art{max-width:340px;order:2}.how{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){.card,.opt .fill,#letter{transition:none!important;animation:none!important}}
-@keyframes rise{from{transform:translateY(26px)}to{transform:translateY(0)}}
-#letter{animation:rise 1.4s ease-out both}
+@media(max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.card,.opt .fill{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -117,23 +111,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <p>A missed chance, a hard choice, a thing you never said. Share yours without your name. Read someone else's, decide what you would have done, then see what they actually did.</p>
 <div class="cta"><a class="btn solid" href="#share">Tell a story anonymously</a><a class="btn" href="#list">Start reading</a></div>
 </div>
-<svg class="art" viewBox="0 0 420 330" role="img" aria-label="A stack of envelopes with one letter sliding out">
-<defs>
-<linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#f6e9e6"/></linearGradient>
-<g id="env"><rect width="250" height="160" rx="6" fill="url(#g1)" stroke="#2b1d29" stroke-opacity=".18"/><path d="M0 6 L125 92 L250 6" fill="none" stroke="#2b1d29" stroke-opacity=".2" stroke-width="1.5"/><path d="M0 160 L100 80 M250 160 L150 80" stroke="#2b1d29" stroke-opacity=".1"/></g>
-</defs>
-<ellipse cx="210" cy="300" rx="180" ry="18" fill="#2b1d29" opacity=".12"/>
-<use href="#env" transform="translate(40 130) rotate(-9)"/>
-<use href="#env" transform="translate(130 140) rotate(7)"/>
-<g id="letter"><g transform="translate(108 18) rotate(-3)">
-<rect width="200" height="190" rx="4" fill="#fffdfb" stroke="#2b1d29" stroke-opacity=".2"/>
-<g stroke="#6f5a69" stroke-opacity=".45" stroke-width="2" stroke-linecap="round">
-<path d="M22 40h120M22 62h156M22 84h140M22 106h150M22 128h96"/></g>
-<text x="22" y="28" font-family="Newsreader,serif" font-size="15" fill="#2b1d29">I never told you…</text>
-</g></g>
-<g transform="translate(85 150) rotate(-2)"><use href="#env"/><path d="M0 6 L125 92 L250 6 L250 0 L0 0Z" fill="#efc9c1" opacity=".0"/></g>
-<circle cx="210" cy="244" r="20" fill="#b2473f"/><circle cx="210" cy="244" r="12" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2"/>
-</svg>
 </div></div>
 
 <div class="band" id="list"><div class="wrap">
@@ -146,7 +123,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <input class="search" id="q" type="search" placeholder="Search stories" aria-label="Search stories">
 <div id="chips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
 </div>
-<p class="note" id="loadnote">Opening the envelopes…</p>
+<p class="note" id="loadnote">Loading stories…</p>
 <div class="grid" id="grid"></div>
 </div></div>
 </section>
@@ -243,7 +220,7 @@ function renderStory(){
 <div class="decide"><h3>${esc(s.question||"What would you do?")}</h3>
 <div class="opts">${s.options.map((o,i)=>{const pc=total?Math.round(counts[i]/total*100):0;return`<button class="opt${done&&i===mine?" mine":""}" data-i="${i}" ${done?"disabled":""}>
 <span class="fill" style="width:${done?pc:0}%"></span><span class="t"><span>${esc(o)}${done&&i===mine?'<span class="badge you">You</span>':""}${done&&i===s.actual?'<span class="badge they">They chose this</span>':""}</span>${done?`<span class="pc">${pc}%</span>`:""}</span></button>`}).join("")}</div>
-<p class="note" style="margin:12px 0 0">${done?(local?"Demo mode: only choices made in this browser are counted.":`${total} ${total===1?"reader has":"readers have"} chosen so far.`):"Choose to break the seal and see what they did."}</p></div>
+<p class="note" style="margin:12px 0 0">${done?(local?"Demo mode: only choices made in this browser are counted.":`${total} ${total===1?"reader has":"readers have"} chosen so far.`):"Choose an answer to see what they did."}</p></div>
 ${done?`<div class="reveal"><h3>What they actually did</h3><p><b>${esc(s.options[s.actual])}</b></p><p>${esc(s.outcome)}</p>${s.now?`<p class="now">“${esc(s.now)}”</p>`:""}
 <p class="note" style="margin:0">${mine===s.actual?"You'd have made the same choice.":"You'd have chosen differently."}</p></div>
 <div class="resp"><h3>What would you tell them?</h3><p class="note" style="margin:0">Share what you would have done, or advice for anyone facing the same moment.</p>
