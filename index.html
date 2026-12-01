@@ -208,9 +208,9 @@ $("#f-cat").innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join("");
 function renderGrid(){
   const q=$("#q").value.trim().toLowerCase();
   const list=stories.filter(s=>(cat==="All"||s.category===cat)&&(!q||(s.title+" "+s.body).toLowerCase().includes(q)));
-  $("#grid").innerHTML=list.length?list.map(s=>`<button class="card" data-id="${esc(s.id)}"><span class="seal${localPicks[s.id]!=null?" open":""}" aria-hidden="true"></span>
+  $("#grid").innerHTML=list.length?list.map(s=>`<button class="card" data-id="${esc(s.id)}"><span class="seal" aria-hidden="true"></span>
 <span class="tag">${esc(s.category)}</span><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p>
-<span class="meta"><span>${esc(ago(s.createdAt))}</span>${localPicks[s.id]!=null?"<span>You've opened this one</span>":"<span>Sealed</span>"}${s.sample?"<span>Sample story</span>":""}</span></button>`).join("")
+<span class="meta"><span>${esc(ago(s.createdAt))}</span>${s.sample?"<span>Sample story</span>":""}</span></button>`).join("")
   :`<div class="empty">${stories.length?"No stories match that yet.":"No stories yet. Yours could be the first."}</div>`;
 }
 $("#grid").addEventListener("click",e=>{const c=e.target.closest(".card");if(c)location.hash="s-"+c.dataset.id});
