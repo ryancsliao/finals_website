@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stories We Never Told</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Karla:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: tender, quiet, honest; a late-night conversation, not a product.
+IDEA: unsent letters. Each story is a sealed envelope; choosing your answer breaks the seal.
+PICTURE: a loose stack of envelopes with one letter sliding out, drawn in SVG in the hero.
+COLOUR and TYPE: dusty rose field, deep plum ink, one teal accent for choices; Newsreader titles, Karla body.
+LAYOUT: rose hero band, then a calm column of letters; story view is one reading column, stacked on phones.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#fffaf8,#191217);--ink:light-dark(#2b1d29,#f4e8ec);--soft:light-dark(#6f5a69,#bba6b3);
+--rose:light-dark(#efc9c1,#3b2430);--rose2:light-dark(#e3aea3,#55333f);--paper:light-dark(#ffffff,#241a21);
+--line:light-dark(#ecdcd8,#3a2b35);--teal:light-dark(#17706a,#5cc2b8);--tealbg:light-dark(#e2f1ef,#163330);--seal:light-dark(#b2473f,#e0766c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Karla,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+.narrow{max-width:700px;margin:0 auto}
+nav{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;padding:14px max(5vw,16px);background:var(--rose)}
+.brand{font-family:Newsreader,Georgia,serif;font-size:20px;font-weight:600;text-decoration:none}
+nav .links{display:flex;gap:6px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:600 15px Karla,sans-serif;cursor:pointer;text-decoration:none}
+.btn.solid{background:var(--ink);color:var(--bg)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.opt:focus-visible,.chip:focus-visible,.card:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.hero{background:var(--rose);padding-top:8px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(38px,6vw,58px);margin-bottom:16px}
+.hero p{font-size:18px;max-width:34em;margin:0 0 22px}
+.hero .cta{display:flex;gap:10px;flex-wrap:wrap}
+.art{width:100%;max-width:460px;justify-self:center}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:4px}
+.how div{border-top:1.5px solid var(--ink);padding-top:10px}
+.how b{font-family:Newsreader,serif;font-size:20px;display:block}
+.how span{color:var(--soft);font-size:15px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 22px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:600 14px Karla,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search{flex:1 1 200px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:0 16px;font:16px Karla,sans-serif}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+.card{position:relative;display:flex;flex-direction:column;gap:8px;text-align:left;padding:22px 20px 18px;border-radius:6px;background:var(--paper);border:1px solid var(--line);box-shadow:0 1px 0 var(--line),0 10px 24px -18px #5a2a3a66;color:var(--ink);font:inherit;cursor:pointer;transition:transform .2s}
+.card:hover{transform:translateY(-3px)}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:44px;background:linear-gradient(160deg,transparent 49.5%,var(--line) 50%,transparent 51%),linear-gradient(200deg,transparent 49.5%,var(--line) 50%,transparent 51%);pointer-events:none;opacity:.8}
+.card h3{font-size:22px;margin-top:12px}
+.card p{margin:0;color:var(--soft);font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--soft)}
+.tag{font-size:13px;font-weight:700;color:var(--seal)}
+.seal{position:absolute;top:12px;right:14px;width:26px;height:26px;border-radius:50%;background:var(--seal);box-shadow:inset 0 -3px 0 #0002}
+.seal.open{background:transparent;border:2px dashed var(--seal);box-shadow:none}
+.empty{padding:40px 20px;text-align:center;color:var(--soft);border:1.5px dashed var(--line);border-radius:8px}
+.note{font-size:14px;color:var(--soft)}
+.back{background:none;border:0;color:var(--soft);font:600 15px Karla,sans-serif;cursor:pointer;min-height:44px;padding:0}
+.story h2{font-size:clamp(32px,5vw,46px);margin:8px 0 18px}
+.letter{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:clamp(20px,4vw,36px);font-size:17.5px;white-space:pre-wrap}
+.decide{margin-top:26px;padding:clamp(20px,4vw,30px);border-radius:8px;background:var(--rose)}
+.decide h3{font-size:26px;margin-bottom:14px}
+.opts{display:grid;gap:10px}
+.opt{position:relative;overflow:hidden;display:block;width:100%;text-align:left;min-height:52px;padding:13px 16px;border-radius:8px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);font:600 16px/1.4 Karla,sans-serif;cursor:pointer}
+.opt .fill{position:absolute;inset:0 auto 0 0;background:var(--tealbg);transition:width .7s ease}
+.opt .t{position:relative;display:flex;justify-content:space-between;gap:12px}
+.opt .pc{white-space:nowrap;font-variant-numeric:tabular-nums}
+.opt[disabled]{cursor:default}
+.opt.mine{border-color:var(--teal);border-width:2.5px}
+.opt.real .t::after{content:""}
+.badge{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:1px}
+.badge.you{background:var(--teal);color:var(--bg)}
+.badge.they{background:var(--seal);color:#fff}
+.reveal{margin-top:22px;padding:clamp(20px,4vw,30px);border-left:4px solid var(--seal);background:var(--paper);border-radius:0 8px 8px 0}
+.reveal h3{font-size:24px;margin-bottom:8px}
+.reveal p{margin:0 0 12px;white-space:pre-wrap}
+.reveal .now{font-family:Newsreader,serif;font-style:italic;font-size:19px}
+.resp{margin-top:34px}
+.resp h3{font-size:26px;margin-bottom:6px}
+.rlist{display:grid;gap:12px;margin:16px 0 0;padding:0;list-style:none}
+.rlist li{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.rlist li p{margin:0 0 6px;white-space:pre-wrap}
+form{display:grid;gap:16px}
+label{font-weight:700;font-size:15px;display:grid;gap:6px}
+label small{font-weight:400;color:var(--soft);font-size:14px}
+input[type=text],textarea,select{width:100%;font:16px/1.5 Karla,sans-serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:11px 13px;min-height:46px}
+textarea{resize:vertical}
+fieldset{border:1.5px solid var(--line);border-radius:8px;padding:14px 16px;display:grid;gap:10px;margin:0}
+legend{font-weight:700;font-size:15px;padding:0 6px}
+.optrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center}
+.optrow input[type=radio]{width:22px;height:22px;accent-color:var(--teal)}
+.count{font-size:13px;color:var(--soft);text-align:right}
+.status{min-height:1.4em;font-weight:600;color:var(--teal)}
+.status.err{color:var(--seal)}
+.del{background:none;border:0;color:var(--seal);font:600 13px Karla,sans-serif;cursor:pointer;padding:4px 0}
+footer{background:var(--rose);font-size:14px;color:var(--soft)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+[hidden]{display:none!important}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.art{max-width:340px;order:2}.how{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.card,.opt .fill,#letter{transition:none!important;animation:none!important}}
+@keyframes rise{from{transform:translateY(26px)}to{transform:translateY(0)}}
+#letter{animation:rise 1.4s ease-out both}
+</style>
+</head>
+<body>
+<nav><a class="brand" href="#explore">Stories We Never Told</a>
+<div class="links"><a class="btn" href="#explore">Read stories</a><a class="btn solid" href="#share">Share yours</a></div></nav>
+
+<main>
+<section id="v-explore">
+<div class="hero band"><div class="wrap">
+<div>
+<h1>Everyone has a story nobody else knows.</h1>
+<p>A missed chance, a hard choice, a thing you never said. Share yours without your name. Read someone else's, decide what you would have done, then see what they actually did.</p>
+<div class="cta"><a class="btn solid" href="#share">Tell a story anonymously</a><a class="btn" href="#list">Start reading</a></div>
+</div>
+<svg class="art" viewBox="0 0 420 330" role="img" aria-label="A stack of envelopes with one letter sliding out">
+<defs>
+<linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#f6e9e6"/></linearGradient>
+<g id="env"><rect width="250" height="160" rx="6" fill="url(#g1)" stroke="#2b1d29" stroke-opacity=".18"/><path d="M0 6 L125 92 L250 6" fill="none" stroke="#2b1d29" stroke-opacity=".2" stroke-width="1.5"/><path d="M0 160 L100 80 M250 160 L150 80" stroke="#2b1d29" stroke-opacity=".1"/></g>
+</defs>
+<ellipse cx="210" cy="300" rx="180" ry="18" fill="#2b1d29" opacity=".12"/>
+<use href="#env" transform="translate(40 130) rotate(-9)"/>
+<use href="#env" transform="translate(130 140) rotate(7)"/>
+<g id="letter"><g transform="translate(108 18) rotate(-3)">
+<rect width="200" height="190" rx="4" fill="#fffdfb" stroke="#2b1d29" stroke-opacity=".2"/>
+<g stroke="#6f5a69" stroke-opacity=".45" stroke-width="2" stroke-linecap="round">
+<path d="M22 40h120M22 62h156M22 84h140M22 106h150M22 128h96"/></g>
+<text x="22" y="28" font-family="Newsreader,serif" font-size="15" fill="#2b1d29">I never told you…</text>
+</g></g>
+<g transform="translate(85 150) rotate(-2)"><use href="#env"/><path d="M0 6 L125 92 L250 6 L250 0 L0 0Z" fill="#efc9c1" opacity=".0"/></g>
+<circle cx="210" cy="244" r="20" fill="#b2473f"/><circle cx="210" cy="244" r="12" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2"/>
+</svg>
+</div></div>
+
+<div class="band" id="list"><div class="wrap">
+<div class="how">
+<div><b>1. Read</b><span>Open a sealed story about a real moment someone faced.</span></div>
+<div><b>2. Decide</b><span>Pick what you would do before you know what they did.</span></div>
+<div><b>3. Respond</b><span>See their choice and leave advice or your own perspective.</span></div>
+</div>
+<div class="tools" role="group" aria-label="Filter stories">
+<input class="search" id="q" type="search" placeholder="Search stories" aria-label="Search stories">
+<div id="chips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+</div>
+<p class="note" id="loadnote">Opening the envelopes…</p>
+<div class="grid" id="grid"></div>
+</div></div>
+</section>
+
+<section id="v-story" class="band" hidden><div class="narrow story">
+<button class="back" data-go="explore">← All stories</button>
+<div id="story"></div>
+</div></section>
+
+<section id="v-share" class="band" hidden><div class="narrow">
+<button class="back" data-go="explore">← All stories</button>
+<h2 style="font-size:clamp(32px,5vw,44px);margin:8px 0 10px">Tell the story you never told</h2>
+<p class="note" style="font-size:16px;margin:0 0 22px">No names, no accounts shown. Change details that could identify you or anyone else. Set it up so a reader reaches the moment of decision, then let them choose before they see what you did.</p>
+<form id="f" novalidate>
+<label>A short title<input type="text" id="f-title" maxlength="80" required placeholder="The text I almost sent"></label>
+<label>What kind of story is it?<select id="f-cat"></select></label>
+<label>The situation <small>Set the scene and stop right at the moment you had to choose.</small>
+<textarea id="f-body" rows="7" maxlength="1500" required></textarea><span class="count" id="c-body">0 / 1500</span></label>
+<label>The question to readers<input type="text" id="f-q" maxlength="120" value="What would you do?"></label>
+<fieldset><legend>The choices you had <small style="font-weight:400">(mark the one you made)</small></legend>
+<div id="f-opts"></div>
+<button type="button" class="chip" id="addopt" style="justify-self:start">Add another choice</button>
+</fieldset>
+<label>What actually happened <small>What you did, and how it turned out.</small>
+<textarea id="f-out" rows="5" maxlength="1200" required></textarea></label>
+<label>What you'd tell yourself now <small>Optional</small>
+<textarea id="f-now" rows="3" maxlength="400"></textarea></label>
+<button class="btn solid" type="submit" id="f-go">Seal and share anonymously</button>
+<p class="status" id="f-st" role="status"></p>
+</form>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+<span>Stories We Never Told is a community storytelling prototype. Stories are shared without names.</span>
+<span>Be kind. Everyone here is telling you something hard. If a story feels close to home, your campus counseling center is a good place to talk.</span>
+</div></footer>
+
+<script>
+{
+const CATS=["Missed chance","Hard decision","Words left unsaid","Regret","Friendship","Family"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ago=t=>{if(!t)return"";const d=(Date.now()-t)/864e5;return d<1?"today":d<2?"yesterday":d<30?Math.floor(d)+" days ago":new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric"})};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let db=null,uid=null,canMod=false,stories=[],cat="All",cur=null,unsubs=[],picks=[],resps=[];
+const localPicks=store.get("swnt-picks")||{};
+/* Offline mode: used when the page runs outside Claude (e.g. GitHub Pages). Data stays in this browser only. */
+const SAMPLES=[{"id": "sample-grandpa", "sample": true, "title": "Grandpa's last phone call", "category": "Family", "body": "My grandpa called me every Sunday. Junior year I got busy with a job and a new friend group, and I started letting it go to voicemail and texting back 'call you next week!'\n\nOne Sunday I was at a party when he called. My friends were pulling me onto the dance floor.", "question": "What would you do?", "options": ["Step outside and answer", "Text 'call you tomorrow!'", "Let it ring and call back next week"], "actual": 1, "outcome": "I texted that I'd call tomorrow. I did call the next day, and we talked for twenty minutes about nothing. He passed away that winter. I'm grateful I called back that time, but I still count the Sundays I didn't.", "now": "Pick up. The party will still be there in five minutes.", "createdAt": 1796050000000}, {"id": "sample-text", "sample": true, "title": "The text I almost sent", "category": "Words left unsaid", "body": "I liked someone in my study group for an entire year. On the last day of finals, everyone was leaving for summer. I typed out a message telling them how I felt, and I sat there staring at it in the library parking lot.\n\nWe'd be in different cities for three months.", "question": "Would you send it?", "options": ["Send it", "Delete it and wait to see them in person", "Delete it and let it go"], "actual": 2, "outcome": "I deleted it. When we came back in the fall, they were dating someone they'd met over the summer. They're happy and we're still friends. I don't know if anything would have changed, and that's the part I think about.", "now": "The worst answer is still an answer. Silence just leaves the question open forever.", "createdAt": 1795830000000}, {"id": "sample-major", "sample": true, "title": "The major my parents picked", "category": "Hard decision", "body": "My parents moved countries so I could go to college here. They always said I'd be an engineer. I was decent at it, but the only class I ever stayed late for was an intro film course I took as an elective.\n\nAt the end of sophomore year, my film professor asked if I'd thought about switching. The deadline to declare was in two weeks.", "question": "What would you do?", "options": ["Stay in engineering for my family", "Switch to film and tell them after", "Talk to my parents first, then decide", "Double major and try to keep both"], "actual": 2, "outcome": "I called my mom first. It was the hardest phone call I've ever made, and she was quiet for a long time. She didn't say yes. But she said she wanted to see one of my films. I ended up minoring in engineering and majoring in film. My dad still asks when I'm getting a 'real job', but he came to my screening.", "now": "They sacrificed for you to have a choice. Making one isn't betraying them.", "createdAt": 1795560000000}, {"id": "sample-roommate", "sample": true, "title": "The roommate I stopped talking to", "category": "Friendship", "body": "Freshman year my roommate and I were close. Second semester she started skipping classes and sleeping most of the day. I was busy and, honestly, a little annoyed that the room always felt heavy.\n\nOne night she said, half joking, that she didn't really see the point of anything anymore. I had a midterm at 8am. I was tired. She laughed it off right away.", "question": "What would you do?", "options": ["Laugh it off too and go to sleep", "Stay up and ask her if she was okay", "Tell an RA or someone else the next day"], "actual": 0, "outcome": "I went to sleep. I told myself she was joking. A few weeks later she withdrew from school and moved home. We never really talked again. I found out later from a mutual friend that she'd been struggling with depression the whole semester.", "now": "You can always reschedule a midterm. You can't always reschedule a conversation.", "createdAt": 1795300000000}];
+let local=false;const LS={stories:()=>store.get("swnt-local-stories")||[],resps:()=>store.get("swnt-local-resps")||[]};
+function loadLocal(){local=true;stories=[...LS.stories(),...SAMPLES].sort((a,b)=>b.createdAt-a.createdAt);$("#loadnote").textContent="Demo mode: stories and responses you add are saved in this browser only.";renderGrid();if(cur)openStory(cur)}
+
+/* filters */
+$("#chips").innerHTML=["All",...CATS].map(c=>`<button class="chip" aria-pressed="${c==="All"}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+$("#chips").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;cat=b.dataset.cat;for(const x of $("#chips").children)x.setAttribute("aria-pressed",x===b);renderGrid()});
+$("#q").addEventListener("input",renderGrid);
+$("#f-cat").innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join("");
+
+function renderGrid(){
+  const q=$("#q").value.trim().toLowerCase();
+  const list=stories.filter(s=>(cat==="All"||s.category===cat)&&(!q||(s.title+" "+s.body).toLowerCase().includes(q)));
+  $("#grid").innerHTML=list.length?list.map(s=>`<button class="card" data-id="${esc(s.id)}"><span class="seal${localPicks[s.id]!=null?" open":""}" aria-hidden="true"></span>
+<span class="tag">${esc(s.category)}</span><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p>
+<span class="meta"><span>${esc(ago(s.createdAt))}</span>${localPicks[s.id]!=null?"<span>You've opened this one</span>":"<span>Sealed</span>"}${s.sample?"<span>Sample story</span>":""}</span></button>`).join("")
+  :`<div class="empty">${stories.length?"No stories match that yet.":"No stories yet. Yours could be the first."}</div>`;
+}
+$("#grid").addEventListener("click",e=>{const c=e.target.closest(".card");if(c)location.hash="s-"+c.dataset.id});
+
+/* routing */
+function stopSubs(){unsubs.forEach(u=>{try{u()}catch{}});unsubs=[]}
+function route(){
+  const h=location.hash.slice(1);
+  const st=h.startsWith("s-")?h.slice(2):null;
+  $("#v-explore").hidden=!!st||h==="share";$("#v-story").hidden=!st;$("#v-share").hidden=h!=="share";
+  if(st!==cur){stopSubs();cur=st;picks=[];resps=[];if(st)openStory(st)}
+  if(st||h==="share")scrollTo(0,0);
+  else if(h==="list")$("#list").scrollIntoView();
+}
+addEventListener("hashchange",route);
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)location.hash=g.dataset.go});
+
+function myPick(id){if(uid){const p=picks.find(p=>p.uid===uid);if(p)return p.choice}return localPicks[id]??null}
+
+function renderStory(){
+  const s=stories.find(x=>x.id===cur);
+  const box=$("#story");
+  if(!s){box.innerHTML=`<p class="empty">${db?"This story can't be found. It may have been removed.":"Loading story…"}</p>`;return}
+  const mine=myPick(s.id),done=mine!=null;
+  const counts=s.options.map((_,i)=>picks.filter(p=>p.choice===i).length);
+  const total=counts.reduce((a,b)=>a+b,0);
+  box.innerHTML=`<span class="tag">${esc(s.category)}</span>${s.sample?' <span class="note">· Sample story</span>':""}
+<h2>${esc(s.title)}</h2>
+<div class="letter">${esc(s.body)}</div>
+<div class="decide"><h3>${esc(s.question||"What would you do?")}</h3>
+<div class="opts">${s.options.map((o,i)=>{const pc=total?Math.round(counts[i]/total*100):0;return`<button class="opt${done&&i===mine?" mine":""}" data-i="${i}" ${done?"disabled":""}>
+<span class="fill" style="width:${done?pc:0}%"></span><span class="t"><span>${esc(o)}${done&&i===mine?'<span class="badge you">You</span>':""}${done&&i===s.actual?'<span class="badge they">They chose this</span>':""}</span>${done?`<span class="pc">${pc}%</span>`:""}</span></button>`}).join("")}</div>
+<p class="note" style="margin:12px 0 0">${done?(local?"Demo mode: only choices made in this browser are counted.":`${total} ${total===1?"reader has":"readers have"} chosen so far.`):"Choose to break the seal and see what they did."}</p></div>
+${done?`<div class="reveal"><h3>What they actually did</h3><p><b>${esc(s.options[s.actual])}</b></p><p>${esc(s.outcome)}</p>${s.now?`<p class="now">“${esc(s.now)}”</p>`:""}
+<p class="note" style="margin:0">${mine===s.actual?"You'd have made the same choice.":"You'd have chosen differently."}</p></div>
+<div class="resp"><h3>What would you tell them?</h3><p class="note" style="margin:0">Share what you would have done, or advice for anyone facing the same moment.</p>
+<form id="rf" style="margin-top:14px"><textarea id="r-txt" rows="3" maxlength="600" aria-label="Your response" placeholder="If I were in your place…"></textarea>
+<button class="btn solid" type="submit" style="justify-self:start">Leave a response</button><p class="status" id="r-st" role="status"></p></form>
+<ul class="rlist">${resps.length?resps.map(r=>`<li><p>${esc(r.text)}</p><span class="meta"><span>Anonymous · ${esc(ago(r.createdAt))}</span>${r.choiceLabel?`<span>Would have: ${esc(r.choiceLabel)}</span>`:""}${canMod?`<button class="del" data-rdel="${esc(r.id)}">Remove</button>`:""}</span></li>`).join(""):'<li class="note">No responses yet. Be the first to answer.</li>'}</ul></div>`:""}
+${canMod?`<p style="margin-top:30px"><button class="del" data-sdel="${esc(s.id)}">Remove this story (moderator)</button></p>`:""}`;
+}
+
+async function openStory(id){
+  renderStory();
+  if(local){resps=LS.resps().filter(r=>r.story===id).sort((a,b)=>b.createdAt-a.createdAt);const m=localPicks[id];picks=m!=null?[{choice:m}]:[];renderStory();return}
+  if(!db)return;
+  unsubs.push(db.collection("picks").where("story","==",id).onSnapshot(snap=>{picks=snap.docs.map(d=>d.data());renderStory()},()=>{}));
+  unsubs.push(db.collection("responses").where("story","==",id).onSnapshot(snap=>{resps=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.createdAt-a.createdAt);renderStory()},()=>{}));
+}
+
+$("#story").addEventListener("click",async e=>{
+  const o=e.target.closest(".opt:not([disabled])");
+  if(o&&cur){
+    const i=+o.dataset.i;localPicks[cur]=i;store.set("swnt-picks",localPicks);
+    if(local)picks=[{choice:i}];
+    if(db&&uid){const rec={story:cur,choice:i,uid,createdAt:Date.now()};picks=[...picks.filter(p=>p.uid!==uid),rec];
+      db.collection("picks").doc(cur+"--"+uid).set(rec).catch(()=>{})}
+    renderStory();renderGrid();
+    $(".reveal")?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});
+  }
+  const rd=e.target.closest("[data-rdel]");
+  if(rd&&db){rd.textContent="Removing…";db.collection("responses").doc(rd.dataset.rdel).delete().catch(()=>rd.textContent="Couldn't remove")}
+  const sd=e.target.closest("[data-sdel]");
+  if(sd&&db){if(sd.dataset.sure){await db.collection("stories").doc(sd.dataset.sdel).delete().catch(()=>{});location.hash="explore"}else{sd.dataset.sure=1;sd.textContent="Tap again to remove it for everyone"}}
+});
+$("#story").addEventListener("submit",async e=>{
+  if(e.target.id!=="rf")return;e.preventDefault();
+  const t=$("#r-txt").value.trim(),st=$("#r-st");
+  if(t.length<3){st.className="status err";st.textContent="Write a little more first.";return}
+  const s=stories.find(x=>x.id===cur);const m=myPick(cur);
+  if(local){const r={id:"r"+Date.now().toString(36),story:cur,text:t.slice(0,600),choiceLabel:s&&m!=null?s.options[m]:"",createdAt:Date.now()};store.set("swnt-local-resps",[...LS.resps(),r]);openStory(cur);return}
+  if(!db){st.className="status err";st.textContent="Responses can't be saved right now.";return}
+  st.className="status";st.textContent="Sending…";
+  try{await db.collection("responses").add({story:cur,text:t.slice(0,600),choiceLabel:s&&m!=null?s.options[m]:"",createdAt:Date.now()});}
+  catch(err){st.className="status err";st.textContent=err?.code==="invalid_argument"?"You need contributor access to respond. Ask whoever shared this page.":"Couldn't send that. Try again in a moment.";}
+});
+
+/* share form */
+let optCount=0;
+function addOpt(v=""){if(optCount>=4)return;const i=optCount++;const d=document.createElement("div");d.className="optrow";
+  d.innerHTML=`<input type="radio" name="actual" value="${i}" aria-label="I chose option ${i+1}" ${i===0?"checked":""}><input type="text" maxlength="120" placeholder="Choice ${i+1}" aria-label="Choice ${i+1}">`;
+  d.querySelector("input[type=text]").value=v;$("#f-opts").append(d);if(optCount>=4)$("#addopt").hidden=true}
+addOpt();addOpt();addOpt();
+$("#addopt").addEventListener("click",()=>addOpt());
+$("#f-body").addEventListener("input",e=>{$("#c-body").textContent=e.target.value.length+" / 1500";store.set("swnt-draft",e.target.value)});
+const draft=store.get("swnt-draft");if(draft)$("#f-body").value=draft,$("#c-body").textContent=draft.length+" / 1500";
+$("#f").addEventListener("submit",async e=>{
+  e.preventDefault();const st=$("#f-st");st.className="status err";
+  const rows=[...$("#f-opts").children].map(r=>({v:r.querySelector("input[type=text]").value.trim(),c:r.querySelector("input[type=radio]").checked}));
+  const filled=rows.filter(r=>r.v);
+  const title=$("#f-title").value.trim(),body=$("#f-body").value.trim(),outcome=$("#f-out").value.trim();
+  if(!title||body.length<40){st.textContent="Add a title and at least a few sentences of the situation.";return}
+  if(filled.length<2){st.textContent="Give readers at least two choices.";return}
+  const actual=filled.findIndex(r=>r.c);
+  if(actual<0){st.textContent="Mark which choice you actually made.";return}
+  if(!outcome){st.textContent="Tell readers what actually happened.";return}
+  const id="s"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  const rec={title,category:$("#f-cat").value,body,question:$("#f-q").value.trim()||"What would you do?",options:filled.map(r=>r.v),actual,outcome,now:$("#f-now").value.trim(),createdAt:Date.now()};
+  if(local){store.set("swnt-local-stories",[{id,...rec},...LS.stories()]);$("#f").reset();$("#c-body").textContent="0 / 1500";store.set("swnt-draft","");localPicks[id]=actual;store.set("swnt-picks",localPicks);st.textContent="";loadLocal();location.hash="s-"+id;return}
+  if(!db){st.textContent="Stories can't be saved right now. Please try again later.";return}
+  st.className="status";st.textContent="Sealing your story…";$("#f-go").disabled=true;
+  try{
+    await db.collection("stories").doc(id).set(rec);
+    $("#f").reset();$("#c-body").textContent="0 / 1500";store.set("swnt-draft","");
+    localPicks[id]=actual;store.set("swnt-picks",localPicks);
+    st.textContent="";location.hash="s-"+id;
+  }catch(err){st.className="status err";st.textContent=err?.code==="invalid_argument"?"You need contributor access to share. Ask whoever shared this page with you.":err?.code==="quota_exceeded"?"The story box is full right now.":"Couldn't save that. Your draft is kept, so try again."}
+  $("#f-go").disabled=false;
+});
+
+/* data */
+route();
+(async()=>{
+  try{db=await window.claude?.use("db")}catch{}
+  if(!db){loadLocal();return}
+  try{const u=await claude.use("user");if(u){uid=await u.id();canMod=!!(await u.canEdit())}}catch{}
+  const t=setTimeout(()=>{$("#loadnote").textContent="Still trying to reach the stories…"},10000);
+  db.collection("stories").orderBy("createdAt","desc").limit(300).onSnapshot(snap=>{
+    if(!snap.metadata.fromCache){clearTimeout(t);$("#loadnote").hidden=true}
+    stories=snap.docs.map(d=>({id:d.id,...d.data()})).filter(s=>Array.isArray(s.options)&&s.options.length>1);
+    renderGrid();if(cur)renderStory();
+  },()=>{clearTimeout(t);$("#loadnote").textContent="Stories couldn't load. Try reopening the page."});
+  if(cur){stopSubs();openStory(cur)}
+})();
+}
+</script>
+</body>
+</html>
