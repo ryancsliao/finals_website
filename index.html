@@ -205,15 +205,13 @@ function renderStory(){
   const box=$("#story");
   if(!s){box.innerHTML=`<p class="empty">${db?"This story can't be found. It may have been removed.":"Loading story…"}</p>`;return}
   const mine=myPick(s.id),done=mine!=null;
-  const counts=s.options.map((_,i)=>picks.filter(p=>p.choice===i).length);
-  const total=counts.reduce((a,b)=>a+b,0);
   box.innerHTML=`${s.sample?'<span class="note">Sample story</span>':""}
 <h2>${esc(s.title)}</h2>
 <div class="letter">${esc(s.body)}</div>
 <div class="decide"><h3>${esc(s.question||"What would you do?")}</h3>
-<div class="opts">${s.options.map((o,i)=>{const pc=total?Math.round(counts[i]/total*100):0;return`<button class="opt${done&&i===mine?" mine":""}" data-i="${i}" ${done?"disabled":""}>
-<span class="fill" style="width:${done?pc:0}%"></span><span class="t"><span>${esc(o)}${done&&i===mine?'<span class="badge you">You</span>':""}${done&&i===s.actual?'<span class="badge they">They chose this</span>':""}</span>${done?`<span class="pc">${pc}%</span>`:""}</span></button>`}).join("")}</div>
-<p class="note" style="margin:12px 0 0">${done?(local?"Demo mode: only choices made in this browser are counted.":`${total} ${total===1?"reader has":"readers have"} chosen so far.`):"Choose an answer to see what they did."}</p></div>
+<div class="opts">${s.options.map((o,i)=>`<button class="opt${done&&i===mine?" mine":""}" data-i="${i}" ${done?"disabled":""}>
+<span class="t"><span>${esc(o)}${done&&i===mine?'<span class="badge you">You</span>':""}${done&&i===s.actual?'<span class="badge they">They chose this</span>':""}</span></span></button>`).join("")}</div>
+<p class="note" style="margin:12px 0 0">${done?`You chose “${esc(s.options[mine])}”. They chose “${esc(s.options[s.actual])}”.`:"Choose an answer to see what they did."}</p></div>
 ${done?`<div class="reveal"><h3>What they actually did</h3><p><b>${esc(s.options[s.actual])}</b></p><p>${esc(s.outcome)}</p>${s.now?`<p class="now">“${esc(s.now)}”</p>`:""}
 <p class="note" style="margin:0">${mine===s.actual?"You'd have made the same choice.":"You'd have chosen differently."}</p></div>
 <div class="resp"><h3>What would you tell them?</h3><p class="note" style="margin:0">Share what you would have done, or advice for anyone facing the same moment.</p>
