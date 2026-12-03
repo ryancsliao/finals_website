@@ -7,13 +7,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Karla:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/*
-VOICE: tender, quiet, honest; a late-night conversation, not a product.
-IDEA: a quiet reading room; plain cards, nothing decorative.
-PICTURE: the stories themselves.
-COLOUR and TYPE: dusty rose field, deep plum ink, one teal accent for choices; Newsreader titles, Karla body.
-LAYOUT: rose hero band, then a simple grid of story cards; story view is one reading column, stacked on phones.
-*/
 :root{color-scheme:light;
 --bg:#c8e8fc;--ink:#17324a;--soft:#45627a;
 --rose:#a9d9f7;--rose2:#8ccbf2;--paper:#ffffff;
@@ -179,7 +172,6 @@ const SAMPLES=[{"id": "sample-grandpa", "sample": true, "title": "Grandpa's last
 let local=false;const LS={stories:()=>store.get("swnt-local-stories")||[],resps:()=>store.get("swnt-local-resps")||[]};
 function loadLocal(){local=true;stories=[...LS.stories(),...SAMPLES].sort((a,b)=>b.createdAt-a.createdAt);$("#loadnote").hidden=true;renderGrid();if(cur)openStory(cur)}
 
-/* filters */
 
 function renderGrid(){
   const list=stories;
