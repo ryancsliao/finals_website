@@ -162,7 +162,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let db=null,uid=null,canMod=false,stories=[],cur=null,unsubs=[],picks=[],resps=[];
-const localPicks=store.get("swnt-picks")||{};
+let curPick=null,pendingPick=null;/* the reader's pick lasts only while the story is open */
+try{localStorage.removeItem("swnt-picks")}catch{}
 /* Shared storage outside Claude: fill in your Supabase project URL and publishable (anon) key. See supabase-setup.sql. */
 const SUPABASE_URL="https://mvlsowpdfizmcohwfilu.supabase.co";
 const SUPABASE_KEY="sb_publishable_sXm6aUuWdidkb8alJEryxw_vRHJF-FA";
@@ -197,7 +198,7 @@ function route(){
   const h=location.hash.slice(1);
   const st=h.startsWith("s-")?h.slice(2):null;
   $("#v-explore").hidden=!!st||h==="share";$("#v-story").hidden=!st;$("#v-share").hidden=h!=="share";
-  if(st!==cur){stopSubs();cur=st;picks=[];resps=[];if(st)openStory(st)}
+  if(st!==cur){stopSubs();cur=st;picks=[];resps=[];curPick=pendingPick&&pendingPick.id===st?pendingPick.i:null;pendingPick=null;if(st)openStory(st)}
   if(!st&&h!=="share"&&sbMode)loadSB();
   if(st||h==="share")scrollTo(0,0);
   else if(h==="list")$("#list").scrollIntoView();
@@ -205,7 +206,7 @@ function route(){
 addEventListener("hashchange",route);
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)location.hash=g.dataset.go});
 
-function myPick(id){if(uid){const p=picks.find(p=>p.uid===uid);if(p)return p.choice}return localPicks[id]??null}
+function myPick(id){return id===cur?curPick:null}
 
 function renderStory(){
   const s=stories.find(x=>x.id===cur);
@@ -230,20 +231,16 @@ ${canMod?`<p style="margin-top:30px"><button class="del" data-sdel="${esc(s.id)}
 
 async function openStory(id){
   renderStory();
-  if(local){resps=LS.resps().filter(r=>r.story===id).sort((a,b)=>b.createdAt-a.createdAt);const m=localPicks[id];picks=m!=null?[{choice:m}]:[];renderStory();return}
+  if(local){resps=LS.resps().filter(r=>r.story===id).sort((a,b)=>b.createdAt-a.createdAt);renderStory();return}
   if(sbMode){try{const r=await sb.resps(id);if(cur===id){resps=r;renderStory()}}catch{}return}
   if(!db)return;
-  unsubs.push(db.collection("picks").where("story","==",id).onSnapshot(snap=>{picks=snap.docs.map(d=>d.data());renderStory()},()=>{}));
   unsubs.push(db.collection("responses").where("story","==",id).onSnapshot(snap=>{resps=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.createdAt-a.createdAt);renderStory()},()=>{}));
 }
 
 $("#story").addEventListener("click",async e=>{
   const o=e.target.closest(".opt:not([disabled])");
   if(o&&cur){
-    const i=+o.dataset.i;localPicks[cur]=i;store.set("swnt-picks",localPicks);
-    if(local)picks=[{choice:i}];
-    if(db&&uid){const rec={story:cur,choice:i,uid,createdAt:Date.now()};picks=[...picks.filter(p=>p.uid!==uid),rec];
-      db.collection("picks").doc(cur+"--"+uid).set(rec).catch(()=>{})}
+    curPick=+o.dataset.i;
     renderStory();renderGrid();
     $(".reveal")?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});
   }
@@ -285,13 +282,13 @@ $("#f").addEventListener("submit",async e=>{
   if(!outcome){st.textContent="Tell readers what actually happened.";return}
   const id="s"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   const rec={title,body,question:$("#f-q").value.trim()||"What would you do?",options:filled.map(r=>r.v),actual,outcome,now:$("#f-now").value.trim(),createdAt:Date.now()};
-  if(local){store.set("swnt-local-stories",[{id,...rec},...LS.stories()]);$("#f").reset();$("#c-body").textContent="0 / 1500";store.set("swnt-draft","");localPicks[id]=actual;store.set("swnt-picks",localPicks);st.textContent="";loadLocal();location.hash="s-"+id;return}
+  if(local){store.set("swnt-local-stories",[{id,...rec},...LS.stories()]);$("#f").reset();$("#c-body").textContent="0 / 1500";store.set("swnt-draft","");pendingPick={id,i:actual};st.textContent="";loadLocal();location.hash="s-"+id;return}
   if(!db&&!sbMode){st.textContent="Stories can't be saved right now. Please try again later.";return}
   st.className="status";st.textContent="Saving your story…";$("#f-go").disabled=true;
   try{
     if(sbMode){await sb.addStory(id,rec);await loadSB()}else await db.collection("stories").doc(id).set(rec);
     $("#f").reset();$("#c-body").textContent="0 / 1500";store.set("swnt-draft","");
-    localPicks[id]=actual;store.set("swnt-picks",localPicks);
+    pendingPick={id,i:actual};
     st.textContent="";location.hash="s-"+id;
   }catch(err){st.className="status err";st.textContent=err?.code==="invalid_argument"?"You need contributor access to share. Ask whoever shared this page with you.":err?.code==="quota_exceeded"?"The story box is full right now.":"Couldn't save that. Your draft is kept, so try again."}
   $("#f-go").disabled=false;
