@@ -73,7 +73,6 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--soft);ba
 .reveal{margin-top:22px;padding:clamp(20px,4vw,30px);border-left:4px solid var(--seal);background:var(--paper);border-radius:0 8px 8px 0}
 .reveal h3{font-size:24px;margin-bottom:8px}
 .reveal p{margin:0 0 12px;white-space:pre-wrap}
-.reveal .now{font-family:Newsreader,serif;font-style:italic;font-size:19px}
 .resp{margin-top:34px}
 .resp h3{font-size:26px;margin-bottom:6px}
 .rlist{display:grid;gap:12px;margin:16px 0 0;padding:0;list-style:none}
@@ -143,8 +142,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 </fieldset>
 <label>What actually happened <small>What you did, and how it turned out.</small>
 <textarea id="f-out" rows="5" maxlength="1200" required></textarea></label>
-<label>What you'd tell yourself now <small>Optional</small>
-<textarea id="f-now" rows="3" maxlength="400"></textarea></label>
 <button class="btn solid" type="submit" id="f-go">Seal and share anonymously</button>
 <p class="status" id="f-st" role="status"></p>
 </form>
@@ -220,7 +217,7 @@ function renderStory(){
 <div class="opts">${s.options.map((o,i)=>`<button class="opt${done&&i===mine?" mine":""}" data-i="${i}" ${done?"disabled":""}>
 <span class="t"><span>${esc(o)}${done&&i===mine?'<span class="badge you">You</span>':""}${done&&i===s.actual?'<span class="badge they">They chose this</span>':""}</span></span></button>`).join("")}</div>
 <p class="note" style="margin:12px 0 0">${done?`You chose “${esc(s.options[mine])}”. They chose “${esc(s.options[s.actual])}”.`:"Choose an answer to see what they did."}</p></div>
-${done?`<div class="reveal"><h3>What they actually did</h3><p><b>${esc(s.options[s.actual])}</b></p><p>${esc(s.outcome)}</p>${s.now?`<p class="now">“${esc(s.now)}”</p>`:""}
+${done?`<div class="reveal"><h3>What they actually did</h3><p><b>${esc(s.options[s.actual])}</b></p><p>${esc(s.outcome)}</p>
 <p class="note" style="margin:0">${mine===s.actual?"You'd have made the same choice.":"You'd have chosen differently."}</p></div>
 <div class="resp"><h3>What would you tell them?</h3><p class="note" style="margin:0">Share what you would have done, or advice for anyone facing the same moment.</p>
 <form id="rf" style="margin-top:14px"><textarea id="r-txt" rows="3" maxlength="600" aria-label="Your response" placeholder="If I were in your place…"></textarea>
@@ -281,7 +278,7 @@ $("#f").addEventListener("submit",async e=>{
   if(actual<0){st.textContent="Mark which choice you actually made.";return}
   if(!outcome){st.textContent="Tell readers what actually happened.";return}
   const id="s"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-  const rec={title,body,question:$("#f-q").value.trim()||"What would you do?",options:filled.map(r=>r.v),actual,outcome,now:$("#f-now").value.trim(),createdAt:Date.now()};
+  const rec={title,body,question:$("#f-q").value.trim()||"What would you do?",options:filled.map(r=>r.v),actual,outcome,now:"",createdAt:Date.now()};
   if(local){store.set("swnt-local-stories",[{id,...rec},...LS.stories()]);$("#f").reset();$("#c-body").textContent="0 / 1500";store.set("swnt-draft","");pendingPick={id,i:actual};st.textContent="";loadLocal();location.hash="s-"+id;return}
   if(!db&&!sbMode){st.textContent="Stories can't be saved right now. Please try again later.";return}
   st.className="status";st.textContent="Saving your story…";$("#f-go").disabled=true;
