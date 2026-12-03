@@ -143,7 +143,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <label>The question to readers<input type="text" id="f-q" maxlength="120" value="What would you do?"></label>
 <fieldset><legend>The choices you had <small style="font-weight:400">(mark the one you made)</small></legend>
 <div id="f-opts"></div>
-<button type="button" class="chip" id="addopt" style="justify-self:start">Add another choice</button>
 </fieldset>
 <label>What actually happened <small>What you did, and how it turned out.</small>
 <textarea id="f-out" rows="5" maxlength="1200" required></textarea></label>
@@ -259,11 +258,10 @@ $("#story").addEventListener("submit",async e=>{
 
 /* share form */
 let optCount=0;
-function addOpt(v=""){if(optCount>=4)return;const i=optCount++;const d=document.createElement("div");d.className="optrow";
+function addOpt(v=""){if(optCount>=3)return;const i=optCount++;const d=document.createElement("div");d.className="optrow";
   d.innerHTML=`<input type="radio" name="actual" value="${i}" aria-label="I chose option ${i+1}" ${i===0?"checked":""}><input type="text" maxlength="120" placeholder="Choice ${i+1}" aria-label="Choice ${i+1}">`;
-  d.querySelector("input[type=text]").value=v;$("#f-opts").append(d);if(optCount>=4)$("#addopt").hidden=true}
+  d.querySelector("input[type=text]").value=v;$("#f-opts").append(d)}
 addOpt();addOpt();addOpt();
-$("#addopt").addEventListener("click",()=>addOpt());
 $("#f-body").addEventListener("input",e=>{$("#c-body").textContent=e.target.value.length+" / 1500";store.set("swnt-draft",e.target.value)});
 const draft=store.get("swnt-draft");if(draft)$("#f-body").value=draft,$("#c-body").textContent=draft.length+" / 1500";
 $("#f").addEventListener("submit",async e=>{

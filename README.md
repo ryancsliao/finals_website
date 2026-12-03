@@ -6,7 +6,7 @@ An interactive community storytelling prototype. College students anonymously sh
 - Browse stories as sealed letters, with search and category filters
 - A decision point on every story: pick your answer, then see the storyteller's real choice and outcome
 - Anonymous responses and advice after the reveal
-- An anonymous submission form (situation, 2 to 4 choices, what happened, a note to your past self)
+- An anonymous submission form (situation, 2 or 3 choices, what happened, a note to your past self)
 - Mobile friendly, light and dark mode
 
 ## Running it
