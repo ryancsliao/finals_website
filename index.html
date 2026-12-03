@@ -160,7 +160,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const ago=t=>{if(!t)return"";const d=(Date.now()-t)/864e5;return d<1?"today":d<2?"yesterday":d<30?Math.floor(d)+" days ago":new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric"})};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let db=null,uid=null,canMod=false,stories=[],cur=null,unsubs=[],picks=[],resps=[];
 const localPicks=store.get("swnt-picks")||{};
@@ -174,8 +173,7 @@ function loadLocal(){local=true;stories=[...LS.stories(),...SAMPLES].sort((a,b)=
 function renderGrid(){
   const list=stories;
   $("#grid").innerHTML=list.length?list.map(s=>`<button class="card" data-id="${esc(s.id)}">
-<h3>${esc(s.title)}</h3><p>${esc(s.body)}</p>
-<span class="meta"><span>${esc(ago(s.createdAt))}</span></span></button>`).join("")
+<h3>${esc(s.title)}</h3><p>${esc(s.body)}</p></button>`).join("")
   :`<div class="empty">${stories.length?"No stories match that yet.":"No stories yet. Yours could be the first."}</div>`;
 }
 $("#grid").addEventListener("click",e=>{const c=e.target.closest(".card");if(c)location.hash="s-"+c.dataset.id});
@@ -212,7 +210,7 @@ ${done?`<div class="reveal"><h3>What they actually did</h3><p><b>${esc(s.options
 <div class="resp"><h3>What would you tell them?</h3><p class="note" style="margin:0">Share what you would have done, or advice for anyone facing the same moment.</p>
 <form id="rf" style="margin-top:14px"><textarea id="r-txt" rows="3" maxlength="600" aria-label="Your response" placeholder="If I were in your place…"></textarea>
 <button class="btn solid" type="submit" style="justify-self:start">Leave a response</button><p class="status" id="r-st" role="status"></p></form>
-<ul class="rlist">${resps.length?resps.map(r=>`<li><p>${esc(r.text)}</p><span class="meta"><span>Anonymous · ${esc(ago(r.createdAt))}</span>${r.choiceLabel?`<span>Would have: ${esc(r.choiceLabel)}</span>`:""}${canMod?`<button class="del" data-rdel="${esc(r.id)}">Remove</button>`:""}</span></li>`).join(""):'<li class="note">No responses yet. Be the first to answer.</li>'}</ul></div>`:""}
+<ul class="rlist">${resps.length?resps.map(r=>`<li><p>${esc(r.text)}</p><span class="meta"><span>Anonymous</span>${r.choiceLabel?`<span>Would have: ${esc(r.choiceLabel)}</span>`:""}${canMod?`<button class="del" data-rdel="${esc(r.id)}">Remove</button>`:""}</span></li>`).join(""):'<li class="note">No responses yet. Be the first to answer.</li>'}</ul></div>`:""}
 ${canMod?`<p style="margin-top:30px"><button class="del" data-sdel="${esc(s.id)}">Remove this story (moderator)</button></p>`:""}`;
 }
 
