@@ -13,5 +13,6 @@ An interactive community storytelling project. College students anonymously shar
 It's a single static file, `index.html`. Open it in a browser, or host it with GitHub Pages (Settings → Pages → deploy from the `main` branch).
 
 ## Data and storage
-- **On Claude (the shared version):** stories, choices and responses are stored in shared storage, so everyone sees the same collection.
-- **Anywhere else (GitHub Pages, opening the file locally):** the page includes four starter stories, and anything a visitor adds is saved only in their own browser (localStorage). For a shared collection outside Claude, connect a backend such as Firebase or Supabase. The storage calls in the script are the only part that would need to change.
+- **On Claude:** stories and responses use Claude's shared storage.
+- **On GitHub Pages with Supabase (recommended for a public link):** run `supabase-setup.sql` in your Supabase project's SQL Editor, then put your Project URL and publishable (anon) key into `SUPABASE_URL` and `SUPABASE_KEY` near the top of the script in `index.html`. Anyone with the link can then read and post, and everything stays up for everyone. To remove a story or response, delete its row in Supabase's Table Editor.
+- **Without Supabase settings:** the page shows four starter stories, and anything a visitor adds is saved only in their own browser.
