@@ -155,7 +155,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 </main>
 
 <footer class="band"><div class="wrap">
-<span>Stories We Never Told is a community storytelling prototype. Stories are shared without names.</span>
+<span>Stories We Never Told is a community storytelling project. Stories are shared without names.</span>
 <span>Be kind. Everyone here is telling you something hard. If a story feels close to home, your campus counseling center is a good place to talk.</span>
 </div></footer>
 
@@ -167,10 +167,10 @@ const ago=t=>{if(!t)return"";const d=(Date.now()-t)/864e5;return d<1?"today":d<2
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let db=null,uid=null,canMod=false,stories=[],cur=null,unsubs=[],picks=[],resps=[];
 const localPicks=store.get("swnt-picks")||{};
-/* Offline mode: used when the page runs outside Claude (e.g. GitHub Pages). Data stays in this browser only. */
+/* Browser-only storage: used when the page runs outside Claude (e.g. GitHub Pages). */
 const SAMPLES=[{"id": "sample-grandpa", "sample": true, "title": "Grandpa's last phone call", "category": "Family", "body": "My grandpa called me every Sunday. Junior year I got busy with a job and a new friend group, and I started letting it go to voicemail and texting back 'call you next week!'\n\nOne Sunday I was at a party when he called. My friends were pulling me onto the dance floor.", "question": "What would you do?", "options": ["Step outside and answer", "Text 'call you tomorrow!'", "Let it ring and call back next week"], "actual": 1, "outcome": "I texted that I'd call tomorrow. I did call the next day, and we talked for twenty minutes about nothing. He passed away that winter. I'm grateful I called back that time, but I still count the Sundays I didn't.", "now": "Pick up. The party will still be there in five minutes.", "createdAt": 1796050000000}, {"id": "sample-text", "sample": true, "title": "The text I almost sent", "category": "Words left unsaid", "body": "I liked someone in my study group for an entire year. On the last day of finals, everyone was leaving for summer. I typed out a message telling them how I felt, and I sat there staring at it in the library parking lot.\n\nWe'd be in different cities for three months.", "question": "Would you send it?", "options": ["Send it", "Delete it and wait to see them in person", "Delete it and let it go"], "actual": 2, "outcome": "I deleted it. When we came back in the fall, they were dating someone they'd met over the summer. They're happy and we're still friends. I don't know if anything would have changed, and that's the part I think about.", "now": "The worst answer is still an answer. Silence just leaves the question open forever.", "createdAt": 1795830000000}, {"id": "sample-major", "sample": true, "title": "The major my parents picked", "category": "Hard decision", "body": "My parents moved countries so I could go to college here. They always said I'd be an engineer. I was decent at it, but the only class I ever stayed late for was an intro film course I took as an elective.\n\nAt the end of sophomore year, my film professor asked if I'd thought about switching. The deadline to declare was in two weeks.", "question": "What would you do?", "options": ["Stay in engineering for my family", "Switch to film and tell them after", "Talk to my parents first, then decide", "Double major and try to keep both"], "actual": 2, "outcome": "I called my mom first. It was the hardest phone call I've ever made, and she was quiet for a long time. She didn't say yes. But she said she wanted to see one of my films. I ended up minoring in engineering and majoring in film. My dad still asks when I'm getting a 'real job', but he came to my screening.", "now": "They sacrificed for you to have a choice. Making one isn't betraying them.", "createdAt": 1795560000000}, {"id": "sample-roommate", "sample": true, "title": "The roommate I stopped talking to", "category": "Friendship", "body": "Freshman year my roommate and I were close. Second semester she started skipping classes and sleeping most of the day. I was busy and, honestly, a little annoyed that the room always felt heavy.\n\nOne night she said, half joking, that she didn't really see the point of anything anymore. I had a midterm at 8am. I was tired. She laughed it off right away.", "question": "What would you do?", "options": ["Laugh it off too and go to sleep", "Stay up and ask her if she was okay", "Tell an RA or someone else the next day"], "actual": 0, "outcome": "I went to sleep. I told myself she was joking. A few weeks later she withdrew from school and moved home. We never really talked again. I found out later from a mutual friend that she'd been struggling with depression the whole semester.", "now": "You can always reschedule a midterm. You can't always reschedule a conversation.", "createdAt": 1795300000000}];
 let local=false;const LS={stories:()=>store.get("swnt-local-stories")||[],resps:()=>store.get("swnt-local-resps")||[]};
-function loadLocal(){local=true;stories=[...LS.stories(),...SAMPLES].sort((a,b)=>b.createdAt-a.createdAt);$("#loadnote").textContent="Demo mode: stories and responses you add are saved in this browser only.";renderGrid();if(cur)openStory(cur)}
+function loadLocal(){local=true;stories=[...LS.stories(),...SAMPLES].sort((a,b)=>b.createdAt-a.createdAt);$("#loadnote").hidden=true;renderGrid();if(cur)openStory(cur)}
 
 /* filters */
 $("#q").addEventListener("input",renderGrid);
@@ -180,7 +180,7 @@ function renderGrid(){
   const list=stories.filter(s=>(!q||(s.title+" "+s.body).toLowerCase().includes(q)));
   $("#grid").innerHTML=list.length?list.map(s=>`<button class="card" data-id="${esc(s.id)}">
 <h3>${esc(s.title)}</h3><p>${esc(s.body)}</p>
-<span class="meta"><span>${esc(ago(s.createdAt))}</span>${s.sample?"<span>Sample story</span>":""}</span></button>`).join("")
+<span class="meta"><span>${esc(ago(s.createdAt))}</span></span></button>`).join("")
   :`<div class="empty">${stories.length?"No stories match that yet.":"No stories yet. Yours could be the first."}</div>`;
 }
 $("#grid").addEventListener("click",e=>{const c=e.target.closest(".card");if(c)location.hash="s-"+c.dataset.id});
@@ -205,7 +205,7 @@ function renderStory(){
   const box=$("#story");
   if(!s){box.innerHTML=`<p class="empty">${db?"This story can't be found. It may have been removed.":"Loading story…"}</p>`;return}
   const mine=myPick(s.id),done=mine!=null;
-  box.innerHTML=`${s.sample?'<span class="note">Sample story</span>':""}
+  box.innerHTML=`
 <h2>${esc(s.title)}</h2>
 <div class="letter">${esc(s.body)}</div>
 <div class="decide"><h3>${esc(s.question||"What would you do?")}</h3>
