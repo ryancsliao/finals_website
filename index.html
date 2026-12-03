@@ -37,7 +37,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--soft);ba
 .hero h1{font-size:clamp(38px,6vw,58px);margin-bottom:16px}
 .hero p{font-size:18px;max-width:34em;margin:0 0 22px}
 .hero .cta{display:flex;gap:10px;flex-wrap:wrap}
-.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:4px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:4px 0 30px}
 .how div{border-top:1.5px solid var(--ink);padding-top:10px}
 .how b{font-family:Newsreader,serif;font-size:20px;display:block}
 .how span{color:var(--soft);font-size:15px}
@@ -119,9 +119,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <div><b>2. Decide</b><span>Pick what you would do.</span></div>
 <div><b>3. Respond</b><span>See their choice and leave advice or your own perspective.</span></div>
 </div>
-<div class="tools" role="group" aria-label="Filter stories">
-<input class="search" id="q" type="search" placeholder="Search stories" aria-label="Search stories">
-</div>
 <p class="note" id="loadnote">Loading stories…</p>
 <div class="grid" id="grid"></div>
 </div></div>
@@ -173,11 +170,9 @@ let local=false;const LS={stories:()=>store.get("swnt-local-stories")||[],resps:
 function loadLocal(){local=true;stories=[...LS.stories(),...SAMPLES].sort((a,b)=>b.createdAt-a.createdAt);$("#loadnote").hidden=true;renderGrid();if(cur)openStory(cur)}
 
 /* filters */
-$("#q").addEventListener("input",renderGrid);
 
 function renderGrid(){
-  const q=$("#q").value.trim().toLowerCase();
-  const list=stories.filter(s=>(!q||(s.title+" "+s.body).toLowerCase().includes(q)));
+  const list=stories;
   $("#grid").innerHTML=list.length?list.map(s=>`<button class="card" data-id="${esc(s.id)}">
 <h3>${esc(s.title)}</h3><p>${esc(s.body)}</p>
 <span class="meta"><span>${esc(ago(s.createdAt))}</span></span></button>`).join("")
