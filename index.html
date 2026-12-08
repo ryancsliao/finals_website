@@ -104,6 +104,9 @@ main{background-color:#c4956a;background-image:radial-gradient(rgba(60,30,10,.18
 .card::before{content:"";position:absolute;top:-8px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#90caf9,#1a6fb5 60%,#0d3c66);box-shadow:0 3px 4px rgba(0,0,0,.4)}
 .card:nth-child(5n+2){background:#ffcfe0}.card:nth-child(5n+3){background:#cdeaff}.card:nth-child(5n+4){background:#d6f5c6}.card:nth-child(5n+5){background:#ffe0b2}
 .card.c-yellow,.letter.c-yellow,.sw-yellow{background:#fff59d}.card.c-pink,.letter.c-pink,.sw-pink{background:#ffcfe0}.card.c-blue,.letter.c-blue,.sw-blue{background:#cdeaff}.card.c-green,.letter.c-green,.sw-green{background:#d6f5c6}.card.c-orange,.letter.c-orange,.sw-orange{background:#ffe0b2}
+.card.c-purple,.letter.c-purple,.sw-purple{background:#3a1463;color:#f6ecff;box-shadow:0 0 0 2px #c86bff,0 0 18px rgba(200,107,255,.55),0 14px 18px -10px rgba(0,0,0,.6)}
+.card.c-purple h3{color:#f3d9ff;text-shadow:0 0 8px rgba(200,107,255,.8)}
+.card.c-purple p{color:#e6d4f7}
 .swatches{display:flex;flex-wrap:wrap;gap:12px}
 .swatches label{display:block;cursor:pointer}
 .swatches input{position:absolute;opacity:0;width:1px;height:1px}
@@ -176,7 +179,7 @@ footer{color:#e3cfb4}
 <textarea id="f-body" rows="7" required></textarea></label>
 <label>The question to readers<input type="text" id="f-q"></label>
 <fieldset><legend>Sticky note color</legend>
-<div class="swatches" id="f-color"><label><input type="radio" name="color" value="yellow" checked aria-label="Yellow"><span class="sw-yellow"></span></label><label><input type="radio" name="color" value="pink" aria-label="Pink"><span class="sw-pink"></span></label><label><input type="radio" name="color" value="blue" aria-label="Blue"><span class="sw-blue"></span></label><label><input type="radio" name="color" value="green" aria-label="Green"><span class="sw-green"></span></label><label><input type="radio" name="color" value="orange" aria-label="Orange"><span class="sw-orange"></span></label></div>
+<div class="swatches" id="f-color"><label><input type="radio" name="color" value="yellow" checked aria-label="Yellow"><span class="sw-yellow"></span></label><label><input type="radio" name="color" value="pink" aria-label="Pink"><span class="sw-pink"></span></label><label><input type="radio" name="color" value="blue" aria-label="Blue"><span class="sw-blue"></span></label><label><input type="radio" name="color" value="green" aria-label="Green"><span class="sw-green"></span></label><label><input type="radio" name="color" value="orange" aria-label="Orange"><span class="sw-orange"></span></label><label><input type="radio" name="color" value="purple" aria-label="Neon purple"><span class="sw-purple"></span></label></div>
 </fieldset>
 <fieldset><legend>The choices you had <small style="font-weight:400">(mark the one you made)</small></legend>
 <div id="f-opts"></div>
@@ -197,7 +200,7 @@ footer{color:#e3cfb4}
 <script>
 {
 const $=s=>document.querySelector(s);
-const COLORSET=new Set(["yellow","pink","blue","green","orange"]);
+const COLORSET=new Set(["yellow","pink","blue","green","orange","purple"]);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let db=null,uid=null,canMod=false,stories=[],cur=null,unsubs=[],picks=[],resps=[];

@@ -12,7 +12,7 @@ create table if not exists public.stories (
   actual int not null,
   outcome text not null,
   now_note text,
-  color text check (color is null or color in ('yellow', 'pink', 'blue', 'green', 'orange')),
+  color text check (color is null or color in ('yellow', 'pink', 'blue', 'green', 'orange', 'purple')),
   created_at timestamptz not null default now()
 );
 
