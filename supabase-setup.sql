@@ -34,15 +34,13 @@ create policy "anyone can read stories" on public.stories for select to anon usi
 
 drop policy if exists "anyone can add a story" on public.stories;
 create policy "anyone can add a story" on public.stories for insert to anon with check (
-  char_length(id) between 5 and 40
-  and char_length(title) between 1 and 80
-  and char_length(body) between 40 and 1500
-  and char_length(question) between 1 and 120
+  char_length(title) > 0
+  and char_length(body) > 0
+  and char_length(question) > 0
+  and char_length(outcome) > 0
   and jsonb_typeof(options) = 'array'
   and jsonb_array_length(options) between 2 and 3
   and actual >= 0 and actual < jsonb_array_length(options)
-  and char_length(outcome) between 1 and 1200
-  and coalesce(char_length(now_note), 0) <= 400
 );
 
 drop policy if exists "anyone can read responses" on public.responses;
