@@ -1,4 +1,4 @@
--- Stories We Never Told: allow the neon purple sticky note color.
+-- Stories We Never Told: allow the purple sticky note color.
 -- Paste into Supabase > SQL Editor > New query, then click Run. Safe to run more than once.
 
 alter table public.stories add column if not exists color text;
