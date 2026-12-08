@@ -103,6 +103,13 @@ main{background-color:#c4956a;background-image:radial-gradient(rgba(60,30,10,.18
 .card{position:relative;border:0;border-radius:2px;min-height:220px;padding:30px 22px 22px;background:#fff59d;box-shadow:0 14px 18px -10px rgba(0,0,0,.55),inset 0 -24px 30px -26px rgba(0,0,0,.25);transition:transform .2s,box-shadow .2s}
 .card::before{content:"";position:absolute;top:-8px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#90caf9,#1a6fb5 60%,#0d3c66);box-shadow:0 3px 4px rgba(0,0,0,.4)}
 .card:nth-child(5n+2){background:#ffcfe0}.card:nth-child(5n+3){background:#cdeaff}.card:nth-child(5n+4){background:#d6f5c6}.card:nth-child(5n+5){background:#ffe0b2}
+.card.c-yellow,.letter.c-yellow,.sw-yellow{background:#fff59d}.card.c-pink,.letter.c-pink,.sw-pink{background:#ffcfe0}.card.c-blue,.letter.c-blue,.sw-blue{background:#cdeaff}.card.c-green,.letter.c-green,.sw-green{background:#d6f5c6}.card.c-orange,.letter.c-orange,.sw-orange{background:#ffe0b2}
+.swatches{display:flex;flex-wrap:wrap;gap:12px}
+.swatches label{display:block;cursor:pointer}
+.swatches input{position:absolute;opacity:0;width:1px;height:1px}
+.swatches span{display:block;width:52px;height:52px;border-radius:2px;box-shadow:0 6px 10px -6px rgba(0,0,0,.5);border:3px solid transparent;transform:rotate(-2deg);transition:transform .15s}
+.swatches input:checked+span{border-color:var(--ink);transform:rotate(0) scale(1.08)}
+.swatches input:focus-visible+span{outline:3px solid var(--teal);outline-offset:2px}
 .card:nth-child(4n+1){transform:rotate(-2deg)}.card:nth-child(4n+2){transform:rotate(1.5deg)}.card:nth-child(4n+3){transform:rotate(-1deg)}.card:nth-child(4n+4){transform:rotate(2deg)}
 .card:hover{transform:rotate(0) scale(1.03);box-shadow:0 20px 24px -12px rgba(0,0,0,.6),inset 0 -24px 30px -26px rgba(0,0,0,.25)}
 .card h3{font-family:Caveat,cursive;font-size:31px;font-weight:700;line-height:1.05}
@@ -168,6 +175,9 @@ footer{color:#e3cfb4}
 <label>The situation <small>Set the scene and stop right at the moment you had to choose.</small>
 <textarea id="f-body" rows="7" maxlength="1500" required></textarea><span class="count" id="c-body">0 / 1500</span></label>
 <label>The question to readers<input type="text" id="f-q" maxlength="120"></label>
+<fieldset><legend>Sticky note color</legend>
+<div class="swatches" id="f-color"><label><input type="radio" name="color" value="yellow" checked aria-label="Yellow"><span class="sw-yellow"></span></label><label><input type="radio" name="color" value="pink" aria-label="Pink"><span class="sw-pink"></span></label><label><input type="radio" name="color" value="blue" aria-label="Blue"><span class="sw-blue"></span></label><label><input type="radio" name="color" value="green" aria-label="Green"><span class="sw-green"></span></label><label><input type="radio" name="color" value="orange" aria-label="Orange"><span class="sw-orange"></span></label></div>
+</fieldset>
 <fieldset><legend>The choices you had <small style="font-weight:400">(mark the one you made)</small></legend>
 <div id="f-opts"></div>
 </fieldset>
@@ -188,6 +198,7 @@ footer{color:#e3cfb4}
 <script>
 {
 const $=s=>document.querySelector(s);
+const COLORSET=new Set(["yellow","pink","blue","green","orange"]);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let db=null,uid=null,canMod=false,stories=[],cur=null,unsubs=[],picks=[],resps=[];
@@ -197,10 +208,10 @@ const SUPABASE_KEY="sb_publishable_sXm6aUuWdidkb8alJEryxw_vRHJF-FA";
 let sbMode=false;
 const sb={
   async req(path,opt={}){const r=await fetch(SUPABASE_URL.replace(/\/$/,"")+"/rest/v1/"+path,{...opt,headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json",...(opt.headers||{})}});if(!r.ok)throw new Error(r.status+" "+(await r.text()));return r.status===204||r.status===201?null:r.json()},
-  toStory:r=>({id:r.id,title:r.title,body:r.body,question:r.question,options:r.options,actual:r.actual,outcome:r.outcome,now:r.now_note,createdAt:Date.parse(r.created_at)}),
+  toStory:r=>({id:r.id,title:r.title,body:r.body,question:r.question,options:r.options,actual:r.actual,outcome:r.outcome,now:r.now_note,color:r.color,createdAt:Date.parse(r.created_at)}),
   async stories(){return (await sb.req("stories?select=*&order=created_at.desc&limit=500")).map(sb.toStory)},
   async resps(id){return (await sb.req("responses?select=*&story=eq."+encodeURIComponent(id)+"&order=created_at.desc")).map(r=>({id:r.id,story:r.story,text:r.text,choiceLabel:r.choice_label}))},
-  addStory:(id,x)=>sb.req("stories",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({id,title:x.title,body:x.body,question:x.question,options:x.options,actual:x.actual,outcome:x.outcome,now_note:x.now})}),
+  async addStory(id,x){const row={id,title:x.title,body:x.body,question:x.question,options:x.options,actual:x.actual,outcome:x.outcome,now_note:x.now,color:x.color};try{await sb.req("stories",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(row)})}catch(e){if(!/color/.test(e.message))throw e;delete row.color;await sb.req("stories",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(row)})}},
   addResp:x=>sb.req("responses",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({story:x.story,text:x.text,choice_label:x.choiceLabel})})
 };
 async function loadSB(){sbMode=true;try{localStorage.removeItem("swnt-local-stories");localStorage.removeItem("swnt-local-resps")}catch{}try{stories=(await sb.stories()).filter(s=>Array.isArray(s.options)&&s.options.length>1);$("#loadnote").hidden=true}catch{$("#loadnote").textContent="Stories couldn't load. Try reopening the page."}renderGrid();if(cur)renderStory()}
@@ -211,7 +222,7 @@ function loadLocal(){local=true;stories=[...LS.stories(),...SAMPLES].sort((a,b)=
 
 function renderGrid(){
   const list=stories;
-  $("#grid").innerHTML=list.length?list.map(s=>`<button class="card" data-id="${esc(s.id)}">
+  $("#grid").innerHTML=list.length?list.map(s=>`<button class="card${COLORSET.has(s.color)?" c-"+s.color:""}" data-id="${esc(s.id)}">
 <h3>${esc(s.title)}</h3><p>${esc(s.body)}</p></button>`).join("")
   :`<div class="empty">${stories.length?"No stories match that yet.":"No stories yet. Yours could be the first."}</div>`;
 }
@@ -239,7 +250,7 @@ function renderStory(){
   const mine=myPick(s.id),done=mine!=null;
   box.innerHTML=`
 <h2>${esc(s.title)}</h2>
-<div class="letter">${esc(s.body)}</div>
+<div class="letter${COLORSET.has(s.color)?" c-"+s.color:""}">${esc(s.body)}</div>
 <div class="decide"><h3>${esc(s.question||"What would you do?")}</h3>
 <div class="opts">${s.options.map((o,i)=>`<button class="opt${done&&i===mine?" mine":""}" data-i="${i}" ${done?"disabled":""}>
 <span class="t"><span>${esc(o)}${done&&i===mine?'<span class="badge you">You</span>':""}${done&&i===s.actual?'<span class="badge they">They chose this</span>':""}</span></span></button>`).join("")}</div>
@@ -304,7 +315,7 @@ $("#f").addEventListener("submit",async e=>{
   if(actual<0){st.textContent="Mark which choice you actually made.";return}
   if(!outcome){st.textContent="Tell readers what actually happened.";return}
   const id="s"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-  const rec={title,body,question:$("#f-q").value.trim()||"What would you do?",options:filled.map(r=>r.v),actual,outcome,now:"",createdAt:Date.now()};
+  const rec={title,body,question:$("#f-q").value.trim()||"What would you do?",options:filled.map(r=>r.v),actual,outcome,now:"",color:(document.querySelector("#f-color input:checked")||{}).value||"yellow",createdAt:Date.now()};
   if(local){store.set("swnt-local-stories",[{id,...rec},...LS.stories()]);$("#f").reset();$("#c-body").textContent="0 / 1500";store.set("swnt-draft","");pendingPick={id,i:actual};st.textContent="";loadLocal();location.hash="s-"+id;return}
   if(!db&&!sbMode){st.textContent="Stories can't be saved right now. Please try again later.";return}
   st.className="status";st.textContent="Saving your story…";$("#f-go").disabled=true;
